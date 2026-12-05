@@ -1611,8 +1611,10 @@ function showNotifPopup(b){
   $('broadcastTitle').textContent=b.title||'Notifikasi';
   $('broadcastMsg').textContent=b.message||'';
   var cta=$('broadcastCta');
-  if(b.link){cta.href=b.link;cta.textContent=b.linkLabel||'Buka Link';cta.style.display='block';cta.style.background=cfg.grad;}
-  else{cta.style.display='none';}
+  var safeBroadcastLink='';
+  try{var broadcastUrl=new URL(String(b.link||''));if(broadcastUrl.protocol==='https:')safeBroadcastLink=broadcastUrl.href;}catch(e){}
+  if(safeBroadcastLink){cta.href=safeBroadcastLink;cta.rel='noopener noreferrer';cta.textContent=b.linkLabel||'Buka Link';cta.style.display='block';cta.style.background=cfg.grad;}
+  else{cta.removeAttribute('href');cta.style.display='none';}
   overlay.style.display='flex';
   setTimeout(function(){card.style.transform='scale(1)';card.style.opacity='1';},40);
   var dur=(parseInt(b.duration)||15)*1000;
