@@ -234,9 +234,19 @@ header{padding:10px 0;position:sticky;top:0;z-index:100;background:rgba(5,15,10,
 .voucher-info.ok{background:var(--success-soft);color:#4ade80;}
 .voucher-info.err{background:var(--danger-soft);color:#f87171;}
 .proof-section{margin-bottom:18px;}
-.drop-zone{padding:28px 20px;background:var(--bg);border:2px dashed var(--border-2);border-radius:14px;text-align:center;cursor:pointer;margin-bottom:14px;transition:all .2s;}
+.drop-zone{padding:26px 20px;background:var(--bg);border:2px dashed var(--border-2);border-radius:14px;text-align:center;cursor:pointer;margin-bottom:14px;transition:all .2s;outline:none;}
+.drop-zone:hover,.drop-zone:focus-visible,.drop-zone.drag-over{border-color:var(--accent-2);background:var(--accent-soft);}
+.drop-zone-icon{width:46px;height:46px;display:grid;place-items:center;margin:0 auto 12px;border-radius:14px;background:var(--accent-soft);color:var(--accent-2);font-size:23px;}
 .drop-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:5px;}
 .drop-desc{font-size:11.5px;color:var(--text-2);line-height:1.6;}
+.br-pick-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:15px;padding:11px 18px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;box-shadow:0 8px 18px -9px rgba(16,185,129,.8);}
+.chat-state{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:var(--text-2);padding:24px;}
+.chat-state strong{font-size:14px;color:var(--text);}
+.chat-state small{font-size:12px;line-height:1.6;max-width:270px;}
+.chat-state-error{color:#fca5a5;}
+.chat-retry-btn{margin-top:8px;padding:11px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;cursor:pointer;}
+.chat-state-spinner{width:24px;height:24px;border:3px solid var(--border-2);border-top-color:var(--accent-2);border-radius:50%;animation:chatSpin .8s linear infinite;}
+@keyframes chatSpin{to{transform:rotate(360deg);}}
 .file-preview{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;}
 .file-preview img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;display:block;}
 .file-preview-info{flex:1;min-width:0;}
@@ -1132,7 +1142,7 @@ h1,h2,h3,.logo,.welcome-title,.hero h1,.section-title,.product-name,.product-pri
         <div class="pay-summary" style="margin-bottom:16px;"><div class="pay-summary-row"><span>Kode Order</span><strong id="bebasOrderCode">-</strong></div><div class="pay-summary-row"><span>Status</span><span style="color:#4ade80;font-weight:800;">✓ Terkonfirmasi</span></div></div>
         <div class="br-benefits"><div class="br-benefit"><div class="br-benefit-check">✓</div><span>Bebas request desain</span></div><div class="br-benefit"><div class="br-benefit-check">✓</div><span>Bebas request warna</span></div><div class="br-benefit"><div class="br-benefit-check">✓</div><span>Permintaan tampilan sesuai detail pesanan</span></div><div class="br-benefit"><div class="br-benefit-check">✓</div><span>Detail kompatibilitas dikonfirmasi admin</span></div><div class="br-benefit"><div class="br-benefit-check">✓</div><span>Penggunaan mengikuti ketentuan game</span></div></div>
         <label class="form-label"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg> FOTO REFERENSI</label>
-        <div class="drop-zone" id="dropZone"><div class="drop-title">DROP FOTO DISINI</div><div class="drop-desc">Klik atau tarik foto<br>JPG / PNG — max 5MB</div><input type="file" id="fileInput" accept="image/*" hidden></div>
+        <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Pilih gambar referensi dari galeri atau tarik gambar ke sini"><div class="drop-zone-icon"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></div><div class="drop-title">PILIH GAMBAR REFERENSI</div><div class="drop-desc">Ambil dari galeri atau tarik gambar ke area ini<br>JPG, PNG, WEBP · Maksimal 5 MB</div><span class="br-pick-btn">PILIH DARI GALERI</span></div><input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
         <div class="file-preview" id="filePreview" style="display:none;"><img id="filePreviewImg" alt="preview"><div class="file-preview-info"><div class="file-preview-name" id="fileName">-</div><div class="file-preview-size" id="fileSize">-</div></div><button class="file-remove-btn" id="btnRemoveFile" type="button"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <label class="form-label"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> CATATAN</label>
         <textarea class="notes-input" id="bebasNotes" placeholder="Contoh: warna biru neon..." maxlength="500"></textarea>
@@ -1735,7 +1745,11 @@ function initBebasRequest(){
   var dropZone=$('dropZone'),fileInput=$('fileInput'),filePreview=$('filePreview'),filePreviewImg=$('filePreviewImg');
   var fileNameEl=$('fileName'),fileSizeEl=$('fileSize'),btnRemoveFile=$('btnRemoveFile'),btnSendRequest=$('btnSendRequest'),notesInput=$('bebasNotes');
   if(!dropZone||!fileInput||!btnSendRequest)return;
-  dropZone.addEventListener('click',function(){fileInput.click();});
+  dropZone.addEventListener('click',function(e){if(e.target.closest('button'))return;fileInput.click();});
+  dropZone.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}});
+  dropZone.addEventListener('dragover',function(e){e.preventDefault();dropZone.classList.add('drag-over');});
+  dropZone.addEventListener('dragleave',function(){dropZone.classList.remove('drag-over');});
+  dropZone.addEventListener('drop',function(e){e.preventDefault();dropZone.classList.remove('drag-over');var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleBebasFile(f);});
   fileInput.addEventListener('change',function(){if(fileInput.files&&fileInput.files.length)handleBebasFile(fileInput.files[0]);});
   btnRemoveFile.addEventListener('click',function(e){e.stopPropagation();clearBebasFile();});
   if(notesInput)notesInput.addEventListener('input',function(){bebasNotes=notesInput.value.trim();});
@@ -1839,18 +1853,56 @@ function updateChatBadges(v){var dm=$('chatMenuBadge');if(dm){dm.textContent=v;d
 function showAdminChatNotif(msg){if($('page-chat')&&$('page-chat').classList.contains('active'))return;var preview=msg.text||(msg.image?'Foto':'');if(preview.length>80)preview=preview.slice(0,80)+'...';var pop=document.createElement('div');pop.id='adminPopNotif';pop.innerHTML='<div style="display:flex;align-items:flex-start;gap:12px;"><div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;color:#fff">'+ico('chat')+'</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;color:#ecfdf5;margin-bottom:3px;">Admin HologramStore</div><div style="font-size:12.5px;color:#a7c9b8;line-height:1.5;word-wrap:break-word;">'+escHtml(preview)+'</div><div style="font-size:11px;color:#6ee7b7;margin-top:6px;font-weight:700;">Klik untuk balas →</div></div><button id="adminPopClose" style="background:transparent;border:none;color:#5f8a75;font-size:16px;cursor:pointer;padding:0 4px;flex-shrink:0;">'+ico('x')+'</button></div>';pop.style.cssText='position:fixed;top:16px;left:14px;right:14px;max-width:420px;margin:0 auto;background:linear-gradient(145deg,#0c1f15,#112b1e);border:1px solid rgba(52,211,153,0.4);border-left:4px solid #10b981;border-radius:14px;padding:14px 16px;z-index:99998;box-shadow:0 20px 50px -10px rgba(0,0,0,.8);transform:translateY(-150%);opacity:0;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;cursor:pointer;';var old=document.getElementById('adminPopNotif');if(old)old.remove();document.body.appendChild(pop);setTimeout(function(){pop.style.transform='translateY(0)';pop.style.opacity='1';},50);pop.onclick=function(e){if(e.target.id==='adminPopClose')return;openChatPage();pop.style.transform='translateY(-150%)';pop.style.opacity='0';setTimeout(function(){pop.remove();},400);};setTimeout(function(){var cl=document.getElementById('adminPopClose');if(cl)cl.onclick=function(ev){ev.stopPropagation();pop.style.transform='translateY(-150%)';pop.style.opacity='0';setTimeout(function(){pop.remove();},400);};},60);setTimeout(function(){if(document.getElementById('adminPopNotif')===pop){pop.style.transform='translateY(-150%)';pop.style.opacity='0';setTimeout(function(){if(pop.parentNode)pop.remove();},400);}},8000);if(navigator.vibrate){try{navigator.vibrate([100,50,100]);}catch(e){}}try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var now=ctx.currentTime;[880,1320].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.12,now+i*0.15);g.gain.exponentialRampToValueAtTime(0.001,now+i*0.15+0.3);o.connect(g);g.connect(ctx.destination);o.start(now+i*0.15);o.stop(now+i*0.15+0.3);});}catch(e){}}
 function renderChatMessages(){var box=$('chatBody');if(!box)return;var html='';if(chatMessages.length===0){html='<div class="chat-welcome"><div class="chat-welcome-icon">'+ico('chat')+'</div><div class="chat-welcome-title">Halo! Ada yang bisa dibantu?</div><div class="chat-welcome-desc">Tanya produk, kirim testimoni, atau konsultasi bebas disini.</div></div>';}else{for(var i=0;i<chatMessages.length;i++){var m=chatMessages[i];var cls=m.from==='admin'?'chat-msg admin':'chat-msg user';html+='<div class="'+cls+'"><div class="chat-bubble'+(m.image?' has-image':'')+'">';if(m.image)html+='<img class="chat-bubble-img" src="'+escHtml(m.image)+'" alt="foto" data-lightbox="1">';if(m.text)html+='<div class="chat-bubble-text">'+escHtml(m.text)+'</div>';html+='</div><div class="chat-time">'+fmtChatTime(m.time)+'</div></div>';}}box.innerHTML=html;box.scrollTop=box.scrollHeight;box.querySelectorAll('[data-lightbox]').forEach(function(img){img.onclick=function(){openLightbox(img.src);};});}
 async function sendChatMessage(){
-  if(!supabaseClient||!chatThread){showToast('Chat belum siap');return;}
   var input=$('chatInput'),body=(input.value||'').trim(),imagePath=null;
+  if(!supabaseUser){showAuthModal('login');return;}
+  if(!supabaseClient)await initSupabaseAuth();
+  if(!chatThread){var ready=await initChat();if(!ready){showToast('Ruang chat belum siap. Coba buka ulang Chat.');return;}}
   if(!body&&!chatPendingImage)return;
   if(body.length>3000){showToast('Pesan maksimal 3.000 karakter');return;}
+  var sendBtn=$('chatSendBtn');if(sendBtn)sendBtn.disabled=true;
   try{
-    if(chatPendingImage){$('chatUploading').classList.add('show');var blob=await (await fetch(chatPendingImage.dataUrl)).blob();var ext=blob.type==='image/webp'?'webp':'jpg';imagePath=supabaseUser.id+'/'+chatThread.id+'/'+crypto.randomUUID()+'.'+ext;var up=await supabaseClient.storage.from('chat-attachments').upload(imagePath,blob,{contentType:blob.type||'image/jpeg',upsert:false});if(up.error)throw up.error;}
+    if(chatPendingImage){
+      $('chatUploading').classList.add('show');
+      var blob=await (await fetch(chatPendingImage.dataUrl)).blob();
+      var ext=blob.type==='image/webp'?'webp':'jpg';
+      imagePath=supabaseUser.id+'/'+chatThread.id+'/'+crypto.randomUUID()+'.'+ext;
+      var up=await supabaseClient.storage.from('chat-attachments').upload(imagePath,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+      if(up.error)throw up.error;
+    }
     var inserted=await supabaseClient.from('chat_messages').insert({thread_id:chatThread.id,user_id:supabaseUser.id,sender:'customer',body:body,image_path:imagePath});
     if(inserted.error)throw inserted.error;
-    input.value='';input.style.height='auto';clearChatPreview();$('chatUploading').classList.remove('show');await loadChatMessages();
-  }catch(e){console.error('Chat send:',e);$('chatUploading').classList.remove('show');showToast('Pesan gagal dikirim. Coba lagi.');}
+    input.value='';input.style.height='auto';clearChatPreview();$('chatUploading').classList.remove('show');
+    await loadChatMessages();
+  }catch(e){
+    console.error('Chat send:',e);
+    $('chatUploading').classList.remove('show');
+    showToast('Pesan gagal dikirim: '+(e.message||'periksa koneksi dan coba lagi.'));
+  }finally{if(sendBtn)sendBtn.disabled=false;}
 }
-async function openChatPage(){if(!supabaseUser){showAuthModal('login');return;}showPage('page-chat');if(chatThread&&supabaseClient){await supabaseClient.from('chat_threads').update({unread_user:0}).eq('id',chatThread.id);chatUnread=0;updateChatBadges(0);}setTimeout(function(){var box=$('chatBody');if(box)box.scrollTop=box.scrollHeight;var inp=$('chatInput');if(inp)setTimeout(function(){try{inp.focus();}catch(e){}},300);},120);}
+async function openChatPage(){
+  if(!supabaseUser){showAuthModal('login');return;}
+  showPage('page-chat');
+  var box=$('chatBody');
+  if(box)box.innerHTML='<div class="chat-state"><span class="chat-state-spinner"></span><strong>Menghubungkan chat...</strong><small>Menyiapkan percakapan dengan admin</small></div>';
+  try{
+    if(!supabaseClient)await initSupabaseAuth();
+    if(!supabaseUser)throw new Error('Sesi login berakhir. Silakan masuk kembali.');
+    var thread=await initChat();
+    if(!thread)throw new Error('Ruang chat belum berhasil dibuat. Periksa koneksi lalu coba lagi.');
+    await loadChatMessages();
+    var read=await supabaseClient.from('chat_threads').update({unread_user:0}).eq('id',thread.id);
+    if(read.error)console.warn('Chat read status:',read.error);
+    chatUnread=0;updateChatBadges(0);
+    if(box)box.scrollTop=box.scrollHeight;
+    setTimeout(function(){var inp=$('chatInput');if(inp){try{inp.focus();}catch(e){}}},120);
+  }catch(err){
+    console.error('Open chat:',err);
+    if(box){
+      box.innerHTML='<div class="chat-state chat-state-error"><strong>Chat belum dapat dibuka</strong><small>'+escHtml(err.message||'Terjadi masalah koneksi.')+'</small><button type="button" class="chat-retry-btn" id="chatRetryBtn">COBA LAGI</button></div>';
+      var retry=$('chatRetryBtn');if(retry)retry.addEventListener('click',openChatPage);
+    }
+  }
+}
 function openLightbox(src){var lb=$('lightbox');if(!lb)return;$('lightboxImg').src=src;lb.classList.add('show');}
 function closeLightbox(){var lb=$('lightbox');if(!lb)return;lb.classList.remove('show');setTimeout(function(){$('lightboxImg').src='';},200);}
 
