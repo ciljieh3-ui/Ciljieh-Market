@@ -1525,6 +1525,7 @@ function applyCustomerSession(user){
     try{ensureReferralProfile();}catch(e){console.warn('Referral profile:',e);}
     try{loadMyReferralInfo();}catch(e){}
     try{initReferralShare();}catch(e){}
+    try{initVouchers();}catch(e){}
     try{initChat();}catch(e){}
   }
   if(pendingCheckout){var next=pendingCheckout;pendingCheckout=null;setupPayment(next.items,next.total);}
