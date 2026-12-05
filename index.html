@@ -1843,7 +1843,9 @@ async function initChat(){
       await loadChatMessages();
       chatUnread=Number(chatThread.unread_user)||0;updateChatBadges(chatUnread);
       if(chatChannel)supabaseClient.removeChannel(chatChannel);
-      chatChannel=supabaseClient.channel('holo-chat-'+chatThread.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'thread_id=eq.'+chatThread.id},function(){loadChatMessages().catch(function(e){console.warn(e);});}).subscribe();
+      chatChannel=supabaseClient.channel('holo-chat-'+chatThread.id)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'thread_id=eq.'+chatThread.id},function(){loadChatMessages().catch(function(e){console.error('Chat realtime refresh:',e);showToast('Pesan baru belum termuat. Coba buka ulang chat.');});})
+        .subscribe(function(status){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){console.error('Customer chat realtime:',status);showToast('Koneksi chat terputus. Periksa internet lalu buka ulang chat.');}});
       return chatThread;
     }catch(e){console.error('Chat init:',e);showToast('Chat belum dapat dihubungkan.');return null;}
   })();
